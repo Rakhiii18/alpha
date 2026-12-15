@@ -24,6 +24,9 @@
   <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
 
   <nav class="nav" id="mainNav">
+    <a href="{{ url_for('photographer_register') }}" class="button button-outline small">
+    Join as Photographer
+    </a>
     <a class="active" href="#home">Home</a>
     <a href="#photographers">Photographers</a>
     <a href="#about">About</a>
@@ -35,6 +38,9 @@
     <button class="icon-button" id="searchButton" aria-label="Search photographers">⌕</button>
     <button class="button button-outline small" data-modal="loginModal">Login</button>
     <button class="button button-pink small" data-modal="signupModal">Sign Up</button>
+    <a href="{{ url_for('my_bookings_page') }}" class="button button-outline small">
+    My Bookings
+    </a>
   </div>
 </header>
 

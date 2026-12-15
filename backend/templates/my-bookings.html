@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | CaptureMoments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            background: #09090c;
+            color: #f8f4f4;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        .dashboard {
+            max-width: 1100px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .dashboard h1 {
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #b9b1b5;
+            margin-bottom: 35px;
+        }
+
+        .booking-card {
+            background: #151318;
+            border: 1px solid #393137;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .booking-card h3 {
+            color: #f36b91;
+            margin-top: 0;
+        }
+
+        .booking-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .detail {
+            color: #b9b1b5;
+            font-size: 14px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #f8f4f4;
+            margin-top: 6px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #493b25;
+            color: #ffd58a;
+            font-size: 13px;
+        }
+
+        .empty {
+            background: #151318;
+            padding: 40px 20px;
+            border-radius: 14px;
+            text-align: center;
+            color: #b9b1b5;
+        }
+
+        .back-link {
+            color: #f36b91;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 25px;
+        }
+
+        .error {
+            color: #ff8eaa;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="dashboard">
+        <h1>My Bookings</h1>
+        <p class="subtitle">
+            Welcome, {{ session.get('user_name', 'Customer') }}.
+            Here you can track your photography bookings.
+        </p>
+
+        <div id="bookingList">
+            <p>Loading your bookings...</p>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="back-link">
+            ← Back to Home
+        </a>
+    </main>
+
+    <script>
+        const bookingList = document.getElementById("bookingList");
+
+        async function loadBookings() {
+            try {
+                const response = await fetch("/my-bookings");
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    bookingList.innerHTML =
+                        '<p class="error">Unable to load bookings. Please log in again.</p>';
+                    return;
+                }
+
+                if (result.bookings.length === 0) {
+                    bookingList.innerHTML = `
+                        <div class="empty">
+                            <h2>No bookings yet!</h2>
+                            <p>Your photography journey starts here.</p>
+                            <a href="/" class="back-link">Explore photographers</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                bookingList.innerHTML = result.bookings.map(booking => `
+                    <div class="booking-card">
+                        <h3>${escapeHTML(booking.service)}</h3>
+
+                        <span class="status">
+                            ${escapeHTML(booking.status)}
+                        </span>
+
+                        <div class="booking-details">
+                            <div class="detail">
+                                Booking ID
+                                <strong>#${booking.id}</strong>
+                            </div>
+
+                            <div class="detail">
+                                Date
+                                <strong>${escapeHTML(booking.booking_date)}</strong>
+                            </div>
+
+                            <div class="detail">
+                                Time
+                                <strong>${escapeHTML(booking.booking_time)}</strong>
+                            </div>
+
+                            <div class="detail">
+                                Customer
+                                <strong>${escapeHTML(booking.customer_name)}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `).join("");
+
+            } catch (error) {
+                bookingList.innerHTML =
+                    '<p class="error">Server connection failed. Please try again.</p>';
+            }
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+
+        loadBookings();
+    </script>
+
+</body>
+</html>

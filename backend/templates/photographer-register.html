@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join as Photographer | CaptureMoments</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body {
+            background: #09090c;
+            color: #f8f4f4;
+            font-family: Arial, sans-serif;
+            padding: 35px 15px;
+        }
+        .register-box {
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 35px;
+            background: #151318;
+            border: 1px solid #393137;
+            border-radius: 18px;
+        }
+        h1 { color: #f36b91; }
+        .subtitle { color: #b9b1b5; margin-bottom: 25px; }
+        label {
+            display: block;
+            margin: 17px 0 8px;
+        }
+        input, select, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            border: 1px solid #57414b;
+            border-radius: 8px;
+            background: #09090c;
+            color: white;
+            font-size: 15px;
+        }
+        textarea { min-height: 95px; resize: vertical; }
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #f36b91;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .message {
+            margin-top: 15px;
+            color: #ff8eaa;
+        }
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #f36b91;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-box">
+    <h1>Join CaptureMoments</h1>
+    <p class="subtitle">
+        Register as a photographer or photography studio.
+    </p>
+
+    <form id="photographerForm"
+          action="{{ url_for('photographer_register') }}"
+          method="POST">
+
+        <label>Full Name *</label>
+        <input type="text" name="name" required>
+
+        <label>Email Address *</label>
+        <input type="email" name="email" required>
+
+        <label>Password *</label>
+        <input type="password" name="password"
+               minlength="8" required>
+
+        <label>Confirm Password *</label>
+        <input type="password" name="confirm_password"
+               minlength="8" required>
+
+        <label>Account Type *</label>
+        <select name="account_type" id="accountType" required>
+            <option value="">Choose account type</option>
+            <option value="individual">Individual Photographer</option>
+            <option value="studio">Photography Studio</option>
+        </select>
+
+        <div id="studioField" hidden>
+            <label>Studio Name *</label>
+            <input type="text" name="studio_name" id="studioName">
+        </div>
+
+        <label>Photography Specialization *</label>
+        <select name="specialization" required>
+            <option value="">Choose specialization</option>
+            <option>Wedding Photography</option>
+            <option>Portrait Photography</option>
+            <option>Event Photography</option>
+            <option>Fashion Photography</option>
+            <option>Product Photography</option>
+            <option>Travel Photography</option>
+            <option>Other</option>
+        </select>
+
+        <label>Years of Experience</label>
+        <input type="text" name="experience"
+               placeholder="Example: 3 years">
+
+        <label>About You / Your Studio</label>
+        <textarea name="bio"
+                  placeholder="Tell customers about your photography work"></textarea>
+
+        <label>Portfolio Link</label>
+        <input type="url" name="portfolio_url"
+               placeholder="https://example.com">
+
+        <button type="submit">Submit Registration</button>
+    </form>
+
+    <p class="message" id="message"></p>
+
+    <a href="{{ url_for('home') }}" class="back">
+        ← Back to Home
+    </a>
+</div>
+
+<script>
+const form = document.getElementById("photographerForm");
+const accountType = document.getElementById("accountType");
+const studioField = document.getElementById("studioField");
+const studioName = document.getElementById("studioName");
+const message = document.getElementById("message");
+
+accountType.addEventListener("change", () => {
+    const isStudio = accountType.value === "studio";
+    studioField.hidden = !isStudio;
+    studioName.required = isStudio;
+});
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const password = form.elements.password.value;
+    const confirm = form.elements.confirm_password.value;
+
+    if (password !== confirm) {
+        message.textContent = "Passwords do not match.";
+        return;
+    }
+
+    const button = form.querySelector("button");
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "Accept": "application/json"
+            }
+        });
+
+        const result = await response.json();
+        message.textContent = result.message;
+
+        if (response.ok && result.success) {
+            form.reset();
+            studioField.hidden = true;
+        }
+    } catch (error) {
+        message.textContent = "Server connection failed.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Submit Registration";
+    }
+});
+</script>
+
+</body>
+</html>

@@ -14,6 +14,7 @@ def get_db_connection():
 def create_tables():
     conn = get_db_connection()
 
+    # Customer and photographer accounts
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -23,6 +24,35 @@ def create_tables():
         )
     """)
 
+    # Add role to existing user databases
+    user_columns = [
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(users)").fetchall()
+    ]
+
+    if "role" not in user_columns:
+        conn.execute("""
+            ALTER TABLE users
+            ADD COLUMN role TEXT NOT NULL DEFAULT 'customer'
+        """)
+
+    # Photographer and studio information
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS photographers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER UNIQUE NOT NULL,
+            account_type TEXT NOT NULL,
+            studio_name TEXT,
+            specialization TEXT NOT NULL,
+            experience TEXT,
+            bio TEXT,
+            portfolio_url TEXT,
+            approval_status TEXT DEFAULT 'Pending',
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    """)
+
+    # Customer bookings
     conn.execute("""
         CREATE TABLE IF NOT EXISTS bookings (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,10 +67,32 @@ def create_tables():
         )
     """)
 
+    # Add photographer assignment to existing bookings
+    booking_columns = [
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(bookings)").fetchall()
+    ]
+
+    if "photographer_id" not in booking_columns:
+        conn.execute("""
+            ALTER TABLE bookings
+            ADD COLUMN photographer_id INTEGER
+        """)
+
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS idx_bookings_user
+        ON bookings(user_id)
+    """)
+
+    conn.execute("""
+        CREATE INDEX IF NOT EXISTS idx_bookings_photographer
+        ON bookings(photographer_id)
+    """)
+
     conn.commit()
     conn.close()
 
 
 if __name__ == "__main__":
     create_tables()
-    print("Database and tables created successfully!")
+    print("Database updated successfully!")
