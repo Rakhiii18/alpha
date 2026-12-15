@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Registration</title>
+</head>
+<body>
+
+    <h2>Create Your Account</h2>
+
+    <p>{{ message }}</p>
+
+    <form method="POST" action="/register">
+
+        <input type="text" name="name"
+               placeholder="Full Name" required>
+
+        <br><br>
+
+        <input type="email" name="email"
+               placeholder="Email Address" required>
+
+        <br><br>
+
+        <input type="password" name="password"
+               placeholder="Password (minimum 8 characters)" required>
+
+        <br><br>
+
+        <input type="password" name="confirm_password"
+               placeholder="Confirm Password" required>
+
+        <br><br>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+</body>
+</html>
